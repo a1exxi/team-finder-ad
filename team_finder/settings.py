@@ -1,16 +1,16 @@
 from pathlib import Path
+
 from decouple import config
+from django.urls import reverse_lazy
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# TODO: Создать и заполнить .env, ориентируясь на .env_example
 
 SECRET_KEY = config("DJANGO_SECRET_KEY")
 
 DEBUG = config("DJANGO_DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 AUTH_USER_MODEL = 'users.User'
 
@@ -125,4 +125,4 @@ AUTHENTICATION_BACKENDS = [
 
 USERNAME_FIELD = "email"
 
-LOGIN_URL = '/users/login/'
+LOGIN_URL = reverse_lazy("users:login")

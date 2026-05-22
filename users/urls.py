@@ -13,11 +13,11 @@ from .views import (
 app_name = "users"
 
 urlpatterns = [
-    path("users/list/", users_list, name="users_list"),
-    path("users/<int:id>/", user_detail, name="user_detail"),
-    path("users/register/", register, name="register"),
-    path("users/login/", user_login, name="login"),
-    path("users/edit-profile/", edit_profile, name="edit_profile"),
-    path("users/change-password/", change_password, name="change_password"),
-    path("users/logout/", user_logout, name="logout"),
+    path("list/", users_list, name="users_list"),
+    path("<int:id>/", user_detail, name="user_detail"),
+    path("register/", register, name="register"),
+    path("login/", user_login, name="login"),
+    path("edit-profile/", edit_profile, name="edit_profile"),
+    path("change-password/", change_password, name="change_password"),
+    path("logout/", user_logout, name="logout"),
 ]

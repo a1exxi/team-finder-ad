@@ -1,15 +1,9 @@
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
-
 from users.utils import generate_avatar_image
 
-NAME_MAX_LENGTH = 124
-SURNAME_MAX_LENGTH = 124
-ABOUT_MAX_LENGTH = 256
-PHONE_MAX_LENGTH = 12
 
-
-class UserManager(BaseUserManager):
+class CustomUserManager(BaseUserManager):
     def create_user(self, email, name, surname, password=None, **extra_fields):
         if not email:
             raise ValueError("Email обязателен")
@@ -30,19 +24,27 @@ class User(AbstractBaseUser, PermissionsMixin):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["name", "surname"]
 
+    class Meta:
+        verbose_name = "Пользователь"
+        verbose_name_plural = "Пользователи"
+        ordering = ["id"]
+        db_table = "users"
+
+    objects = CustomUserManager()
+
     email = models.EmailField(unique=True, verbose_name="Email address")
-    name = models.CharField(max_length=NAME_MAX_LENGTH, verbose_name="Имя")
-    surname = models.CharField(max_length=SURNAME_MAX_LENGTH, verbose_name="Фамилия")
+    name = models.CharField(max_length=124, verbose_name="Имя")
+    surname = models.CharField(max_length=124, verbose_name="Фамилия")
     avatar = models.ImageField(upload_to="avatars/", verbose_name="Аватарка", blank=True)
     phone = models.CharField(
-        max_length=PHONE_MAX_LENGTH,
+        max_length=12,
         unique=True,
         blank=True,
         null=True,
         verbose_name="Номер телефона",
     )
     github_url = models.URLField(verbose_name="Профиль GitHub", blank=True)
-    about = models.TextField(max_length=ABOUT_MAX_LENGTH, verbose_name="О себе", blank=True)
+    about = models.TextField(max_length=256, verbose_name="О себе", blank=True)
     is_active = models.BooleanField(default=True, verbose_name="Активность профиля")
     is_staff = models.BooleanField(default=False, verbose_name="Админ")
     favorites = models.ManyToManyField(
@@ -52,17 +54,13 @@ class User(AbstractBaseUser, PermissionsMixin):
         related_name="interested_users",
     )
 
-    objects = UserManager()
-
-    class Meta:
-        verbose_name = "Пользователь"
-        verbose_name_plural = "Пользователи"
-        ordering = ["id"]
+    def _must_create_avatar(self):
+        return not self.pk and not self.avatar
 
     def save(self, *args, **kwargs):
-        if not self.pk and not self.avatar:
+        if self._must_create_avatar():
             self.avatar = generate_avatar_image(self.name)
         return super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.name} {self.surname}"
+        return f"{self.surname} {self.name}"

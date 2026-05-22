@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-
 from .models import User
 
 
@@ -8,9 +7,9 @@ from .models import User
 class UserAdmin(BaseUserAdmin):
     model = User
 
-    list_display = ("id", "email", "name", "surname", "is_staff", "is_active")
+    list_display = ("id", "email", "name", "surname", "phone", "is_staff", "is_active")
     list_filter = ("is_staff", "is_active", "is_superuser")
-    search_fields = ("email", "name", "surname")
+    search_fields = ("email", "name", "surname", "phone", "github_url")
     ordering = ("id",)
 
     fieldsets = (
