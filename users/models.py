@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
 
+from users.utils import generate_avatar_image
+
 NAME_MAX_LENGTH = 124
 SURNAME_MAX_LENGTH = 124
 ABOUT_MAX_LENGTH = 256
@@ -56,6 +58,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ["id"]
+
+    def save(self, *args, **kwargs):
+        if not self.pk and not self.avatar:
+            self.avatar = generate_avatar_image(self.name)
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} {self.surname}"
