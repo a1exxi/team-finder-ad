@@ -1,11 +1,18 @@
 import pytest
 from django.urls import reverse
 
-@pytest.mark.django_db
-def test_user_list(client):
-    response = client.get(reverse('users:users_list'))
-    assert response.status_code == 200
+pytestmark = pytest.mark.django_db
 
-def test_guest_cannot_create_project(client):
-    response = client.get(reverse("projects:create_project"))
-    assert response.status_code == 302
+
+class TestPublicAccess:
+
+    def test_users_list_page_returns_success(self, client):
+        url = reverse('users:users_list')
+        response = client.get(url)
+        assert response.status_code == 200, "Страница списка пользователей должна быть публичной"
+
+    def test_anonymous_user_cannot_create_project(self, client):
+        url = reverse('projects:create_project')
+        response = client.get(url)
+        assert response.status_code == 302
+        assert '/login' in response.url or '/accounts/login' in response.url
