@@ -5,7 +5,7 @@
 0. Клонируем проект с github
 1. Виртуальное окружение: «python -m venv venv»
 2. Активировать ВО: «venv\Scripts\activate»
-3. Устанавливаем версии: pip install -r requirements.txt
+3. Устанавливаем версии: «pip install -r requirements.txt»
 4. Запускаем докер: «docker compose up -d»  
 5. Устанавливаем миграции «python manage.py migrate»
 6. Запускаем «python manage.py runserver»
