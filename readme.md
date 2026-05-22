@@ -1,6 +1,8 @@
 «Как запустить Teamfinder?»
 Автор - Алексеев Илья Александрович
+Вариант проекта - 1 (templates_var3)
 
+0. Клонируем проект с github
 1. Виртуальное окружение: «python -m venv venv»
 2. Активировать ВО: «venv\Scripts\activate»
 3. Устанавливаем версии: pip install -r requirements.txt
