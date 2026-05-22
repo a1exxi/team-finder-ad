@@ -1,5 +1,4 @@
 from pathlib import Path
-
 from decouple import config
 from django.urls import reverse_lazy
 
