@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.contrib import messages
-from .models import Project
 
-#снизу код - это кастом решение для "массового" закрытия проектов
+from projects.models import Project, STATUS_CLOSED
+
+
 @admin.action(description="Закрыть выбранные проекты")
 def make_closed(modeladmin, request, queryset):
-    updated = queryset.update(status="closed")
+    updated = queryset.update(status=STATUS_CLOSED)
     messages.success(request, f"Закрыто {updated} проектов.")
 
 
