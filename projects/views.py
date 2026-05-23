@@ -1,14 +1,16 @@
 from http import HTTPStatus
-from django.http import JsonResponse
+
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.views.decorators.http import require_POST
+from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ProjectForm
-from .models import Project, STATUS_CLOSED, STATUS_OPEN
+from django.views.decorators.http import require_POST
 
-
-PROJECTS_PER_PAGE = 14
+from projects.forms import ProjectForm
+from projects.models import Project, STATUS_CLOSED, STATUS_OPEN
+from projects.service import paginate_queryset
+from team_finder.constants import PROJECTS_PER_PAGE
 
 
 def home_redirect(request):
@@ -16,11 +18,10 @@ def home_redirect(request):
 
 
 def project_list(request):
-    projects = Project.objects.select_related("owner").all()
-    page_number = request.GET.get("page")
-    paginator = Paginator(projects, PROJECTS_PER_PAGE)
-    page_obj = paginator.get_page(page_number)
-
+    projects = Project.objects.select_related("owner").annotate(
+        participants_count=Count("participants")
+    ).all()
+    page_obj = paginate_queryset(request, projects)
     return render(
         request,
         "projects/project_list.html",
@@ -40,13 +41,10 @@ def toggle_favorite(request, project_id):
         )
 
     project = get_object_or_404(Project, pk=project_id)
-
-    if request.user.favorites.filter(pk=project.pk).exists():
-        request.user.favorites.remove(project)
-        favorited = False
-    else:
+    if (favorited := not request.user.favorites.filter(pk=project.pk).exists()):
         request.user.favorites.add(project)
-        favorited = True
+    else:
+        request.user.favorites.remove(project)
 
     return JsonResponse(
         {
@@ -58,11 +56,10 @@ def toggle_favorite(request, project_id):
 
 @login_required
 def favorite_projects(request):
-    projects = request.user.favorites.select_related("owner").all()
-    page_number = request.GET.get("page")
-    paginator = Paginator(projects, PROJECTS_PER_PAGE)
-    page_obj = paginator.get_page(page_number)
-
+    projects = request.user.favorites.select_related("owner").annotate(
+        participants_count=Count("participants")
+    ).all()
+    page_obj = paginate_queryset(request, projects)
     return render(
         request,
         "projects/favorite_projects.html",
@@ -78,7 +75,6 @@ def project_detail(request, project_id):
         Project.objects.select_related("owner").prefetch_related("participants"),
         pk=project_id,
     )
-
     return render(
         request,
         "projects/project-details.html",
@@ -125,12 +121,10 @@ def toggle_participate(request, project_id):
             status=HTTPStatus.BAD_REQUEST,
         )
 
-    if project.participants.filter(pk=request.user.pk).exists():
-        project.participants.remove(request.user)
-        participating = False
-    else:
+    if (participating := not project.participants.filter(pk=request.user.pk).exists()):
         project.participants.add(request.user)
-        participating = True
+    else:
+        project.participants.remove(request.user)
 
     return JsonResponse(
         {
@@ -142,18 +136,13 @@ def toggle_participate(request, project_id):
 
 @login_required
 def create_project(request):
-    if request.method == "POST":
-        form = ProjectForm(request.POST)
-
-        if form.is_valid():
-            project = form.save(commit=False)
-            project.owner = request.user
-            project.save()
-            project.participants.add(request.user)
-
-            return redirect("projects:project-detail", project_id=project.pk)
-    else:
-        form = ProjectForm()
+    form = ProjectForm(request.POST or None)
+    if form.is_valid():
+        project = form.save(commit=False)
+        project.owner = request.user
+        project.save()
+        project.participants.add(request.user)
+        return redirect("projects:project-detail", project_id=project.pk)
 
     return render(
         request,
@@ -172,14 +161,10 @@ def edit_project(request, project_id):
     if project.owner != request.user:
         return redirect("projects:project-detail", project_id=project.pk)
 
-    if request.method == "POST":
-        form = ProjectForm(request.POST, instance=project)
-
-        if form.is_valid():
-            project = form.save()
-            return redirect("projects:project-detail", project_id=project.pk)
-    else:
-        form = ProjectForm(instance=project)
+    form = ProjectForm(request.POST or None, instance=project)
+    if form.is_valid():
+        project = form.save()
+        return redirect("projects:project-detail", project_id=project.pk)
 
     return render(
         request,
