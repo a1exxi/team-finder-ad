@@ -113,4 +113,7 @@ python manage.py runserver
 
 ### 9. Остановка проекта
 ### Остановить сервер Django: Ctrl+C
-### Остановить контейнер PostgreSQL: «docker compose down -v»
+### Остановить контейнер PostgreSQL:
+```bash
+docker compose down -v
+```
