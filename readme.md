@@ -43,8 +43,10 @@ cd team-finder
 python -m venv venv
 ```
 
-# Активация:
-# Windows (PowerShell): venv\Scripts\Activate
+### Активация:
+```bash
+venv\Scripts\Activate
+```
 
 ### 3. Установка зависимостей
 
@@ -61,19 +63,18 @@ cp .env_example .env
 
 ### Обязательные переменные (пример заполнения):
 
-# DJANGO_SECRET_KEY=ваш_секретный_ключ
-# DJANGO_DEBUG=True
+### DJANGO_SECRET_KEY=SECRET_KEY
+### DJANGO_DEBUG=True
 
-# POSTGRES_DB=team_finder
-# POSTGRES_USER=team_finder
-# POSTGRES_PASSWORD=team_finder
-# POSTGRES_HOST=localhost
-# POSTGRES_PORT=5436
+### POSTGRES_DB=team_finder
+### POSTGRES_USER=team_finder
+### POSTGRES_PASSWORD=team_finder
+### POSTGRES_HOST=localhost
+### POSTGRES_PORT=5436
 
-# ALLOWED_HOSTS=localhost,127.0.0.1
+### ALLOWED_HOSTS=localhost,127.0.0.1
 
 ### Генерацию SECRET_KEY можно выполнить командой:
-
 ```bash
 from django.core.management.utils import get_random_secret_key
 print(get_random_secret_key())
@@ -84,12 +85,12 @@ print(get_random_secret_key())
 docker compose up -d
 ```
 
-# Проверьте, что контейнер запущен:
+### Проверьте, что контейнер запущен:
 ```bash
 docker ps
 ```
 
-# Если нужно перезапустить контейнер после изменения конфигурации:
+### Если нужно перезапустить контейнер после изменения конфигурации:
 ```bash
 docker compose down -v
 docker compose up -d
@@ -108,8 +109,8 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-# После этого откройте в браузере: http://localhost:8000
+### После этого откройте в браузере: http://localhost:8000
 
 ### 9. Остановка проекта
-# Остановить сервер Django: Ctrl+C
-# Остановить контейнер PostgreSQL: «docker compose down -v»
+### Остановить сервер Django: Ctrl+C
+### Остановить контейнер PostgreSQL: «docker compose down -v»
