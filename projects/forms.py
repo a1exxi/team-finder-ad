@@ -1,18 +1,7 @@
 from django import forms
-from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator
+from users.utils import validate_github_url
 
 from projects.models import Project
-
-
-def validate_github_url(value):
-    if value:
-        try:
-            URLValidator()(value)
-        except ValidationError:
-            raise forms.ValidationError("Некорректный формат URL")
-        if "github.com" not in value.lower():
-            raise forms.ValidationError("Ссылка должна вести на GitHub")
 
 
 class ProjectForm(forms.ModelForm):
@@ -22,5 +11,9 @@ class ProjectForm(forms.ModelForm):
 
     def clean_github_url(self):
         github_url = self.cleaned_data.get("github_url")
-        validate_github_url(github_url)
+        if github_url:
+            try:
+                validate_github_url(github_url)
+            except ValueError as e:
+                raise forms.ValidationError(str(e))
         return github_url

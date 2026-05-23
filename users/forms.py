@@ -1,13 +1,16 @@
 from django import forms
-from .models import User
-from .utils import normalize_phone, validate_github_url
+
+from users.models import User
+from users.utils import normalize_phone, validate_github_url
+
+MIN_PASSWORD_LENGTH = 8
 
 
 class RegisterForm(forms.ModelForm):
     password = forms.CharField(
         widget=forms.PasswordInput,
         label="Пароль",
-        min_length=8,
+        min_length=MIN_PASSWORD_LENGTH,
     )
 
     class Meta:
@@ -16,8 +19,10 @@ class RegisterForm(forms.ModelForm):
 
     def clean_password(self):
         data = self.cleaned_data.get("password")
-        if len(data) < 8:
-            raise forms.ValidationError("Пароль должен содержать минимум 8 символов")
+        if len(data) < MIN_PASSWORD_LENGTH:
+            raise forms.ValidationError(
+                f"Пароль должен содержать минимум {MIN_PASSWORD_LENGTH} символов"
+            )
         return data
 
     def _create_user(self):
